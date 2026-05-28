@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+    <title>Query</title>
+    <style>
+        html,
+        body,
+        #viewDiv {
+            padding: 0;
+            margin: 0;
+            height: 100%;
+            width: 100%;
+        }
+
+        #infoDiv {
+            position: absolute;
+            top: 15px;
+            left: 60px;
+        }
+
+        #infoDiv input {
+            border: none;
+            box-shadow: rgba(0, 0, 0, 0.3) 0px 1px 2px;
+        }
+
+        #optionsDiv {
+            background-color: dimgray;
+            color: white;
+            padding: 10px;
+            width: 350px;
+        }
+
+        .esri-popup .esri-popup-header .esri-title {
+            font-size: 18px;
+            font-weight: bolder;
+        }
+
+        .esri-popup .esri-popup-body .esri-popup-content {
+            font-size: 14px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://js.arcgis.com/4.13/esri/themes/light/main.css">
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/dojo/nls/dojo_en-us.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/views/MapView.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/BasemapGallery.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/Search.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/Expand.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/WebMap.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/layers/GraphicsLayer.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/ScaleBar.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/Zoom.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/Home.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/Fullscreen.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/LayerList.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/widgets/Legend.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/nls/MapView_en-us.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/BasemapGallery/BasemapGalleryViewModel.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/Expand/ExpandViewModel.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/nls/Search_en-us.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/ScaleBar/ScaleBarViewModel.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/Fullscreen/FullscreenViewModel.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/Home/HomeViewModel.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/nls/LayerList_en-us.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/nls/Legend_en-us.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/BasemapGallery/support/basemapCompatibilityUtils.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/BasemapGallery/support/BasemapGalleryItem.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/BasemapGallery/support/LocalBasemapsSource.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/BasemapGallery/support/PortalBasemapsSource.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/geometry/support/geodesicUtils.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/BasemapGallery/nls/BasemapGallery.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/ScaleBar/nls/ScaleBar.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/Fullscreen/nls/Fullscreen.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/widgets/Home/nls/Home.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/terrain/terrainUtils.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/terrain/TilingScheme.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/support/spatialReferenceSupport.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/@dojo/framework/shim/object.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/layers/ElevationLayer.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/layers/TileLayer.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/layers/VectorTileLayer.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/terrain/terrainUtilsPlanar.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/terrain/terrainUtilsSpherical.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/support/projectionUtils.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/layers/mixins/ArcGISCachedService.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/layers/support/LercWorker.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/terrain/TerrainConst.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/support/earthUtils.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/3d/webgl-engine/lib/BufferVectorMath.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/views/webgl.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/2d/mapViewDeps.js"></script>
+    <script type="text/javascript" charset="utf-8" src="https://js.arcgis.com/4.13/esri/views/2d/engine.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/identity/IdentityManager.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/2d/layers/TileLayerView2D.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/2d/layers/VectorTileLayerView2D.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/2d/layers/FeatureLayerView2D.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/identity/nls/IdentityManager_en-us.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/portal/support/layersLoader.js"></script>
+    <script type="text/javascript" charset="utf-8"
+        src="https://js.arcgis.com/4.13/esri/views/2d/layers/features/tileRenderers/SymbolTileRenderer.js"></script>
+    <script src="https://js.arcgis.com/4.13/"></script>
+    <script>
+        require([
+            "esri/config",
+            "esri/Map",
+            "esri/portal/Portal",
+            "esri/views/MapView",
+            "esri/widgets/BasemapGallery",
+            "esri/widgets/Search",
+            "esri/widgets/Expand",
+            "esri/WebMap",
+            "esri/layers/FeatureLayer",
+            "esri/tasks/QueryTask",
+            "esri/tasks/support/Query",
+            "esri/layers/GraphicsLayer",
+            "esri/widgets/ScaleBar",
+            "esri/widgets/Zoom",
+            "esri/widgets/Home",
+            "esri/widgets/Fullscreen",
+            "esri/widgets/LayerList",
+            "esri/widgets/Legend"
+        ], function (
+            esriConfig,
+            Map,
+            Portal,
+            MapView,
+            BasemapGallery,
+            Search,
+            Expand,
+            WebMap,
+            FeatureLayer,
+            QueryTask,
+            Query,
+            GraphicsLayer,
+            ScaleBar,
+            Zoom,
+            Home,
+            Fullscreen,
+            LayerList,
+            Legend
+        ) {
+
+            esriConfig.portalUrl = "https://jsapi.maps.arcgis.com";
+            const portal = new Portal();
+
+            const map = new Map({
+                basemap: "topo-vector",  // Set default basemap to topographic
+                popup: {
+                    dockEnabled: true,
+                    dockOptions: {
+                        position: "top-right",
+                        breakpoint: false
+                    }
+                }
+            });
+
+            const view = new MapView({
+                container: "viewDiv",
+                map: map,
+                zoom: 8,
+                center: [-79.955, 38.636]
+            });
+
+            const trailsUrl = "https://services2.arcgis.com/rwnOSbfKSwyTBcwN/arcgis/rest/services/Test_react/FeatureServer";
+
+            const popupTemplate = {
+                title: "Object ID: {OBJECTID}",
+                fieldInfos: [
+                    { fieldName: "trailName", label: "trailName", format: { places: 0, digitSeperator: false } },
+                    { fieldName: "Shape__Length", label: "Trail_Length", format: { places: 0, digitSeperator: true } },
+                    { fieldName: "manageOrg", label: "manageOrg", format: { places: 0, digitSeperator: false } },
+                    { fieldName: "trailStatus", label: "trailStatus", format: { places: 0, digitSeperator: false } }
+                ],
+                content: "<b>Trail Name:</b> {trailName} <br>\
+                      <b>Trail Length:</b> {Shape__Length} Meter<br>\
+                      <b>Management Organization:</b> {manageOrg}<br>\
+                      <b>Trail Status:</b> {trailStatus}"
+
+            };
+
+            const featureLayer = new FeatureLayer({
+                url: trailsUrl,
+                popupTemplate: popupTemplate
+            });
+            map.add(featureLayer);
+
+            const qTask = new QueryTask({ url: trailsUrl });
+            const params = new Query({ returnGeometry: true, outFields: ["*"] });
+
+            // SQL query array
+            const querySQL = ["Choose a SQL where clause...", "hike = 'No'", "hike = 'Yes'", "bike = 'No'", "bike = 'Yes'", "horse = 'No'", "horse = 'Yes'"];
+            let whereClause = querySQL[0];
+
+            // Add SQL UI
+            const select = document.createElement("select");
+            select.setAttribute("class", "esri-widget esri-select");
+            select.setAttribute("style", "width: 300px; font-family: 'Avenir Next'; font-size: 1em");
+            querySQL.forEach((query) => {
+                let option = document.createElement("option");
+                option.innerHTML = query;
+                option.value = query;
+                select.appendChild(option);
+            });
+
+            view.ui.add(select, "top-right");
+
+            // save the query results
+            // const resultsLayer = new GraphicsLayer();
+            // map.add(resultsLayer);
+
+            // Listen for changes
+            select.addEventListener('change', (event) => {
+                whereClause = event.target.value;
+                executeQuery(whereClause);
+            });
+
+            // change handler
+
+            function executeQuery(whereClause) {
+                // Clear the result layer before performing a new query
+                // resultsLayer.removeAll();
+                // Set the new where clause
+                params.where = whereClause;
+
+                // Execute the query
+                qTask.execute(params)
+                    .then((results) => {
+                        console.log("Feature count: " + results.features.length)
+                        // Copy all features into the results Layer
+                        results.features.forEach((feature) => {
+                            //  resultsLayer.add(feature.clone());
+                            view.graphics.removeAll();
+                            // Add features to graphics layer
+                            view.graphics.addMany(results.features);
+                        });
+                    })
+                    .catch((error) => {
+                        console.error("Error performing query:", error);
+                    });
+            };
+
+            // Add widgets
+            var basemapGallery = new BasemapGallery({ view: view });
+            var bgExpand = new Expand({ view: view, content: basemapGallery });
+            view.ui.add(bgExpand, "top-left");
+
+            var scaleBar = new ScaleBar({ view: view, unit: "metric" });
+            view.ui.add(scaleBar, "bottom-right");
+
+            var search = new Search({ view: view });
+            view.ui.add(search, "top-right");
+
+            // Add Home widget
+            var home = new Home({ view: view });
+            view.ui.add(home, "top-left");
+
+            // Add Fullscreen widget
+            var fullscreen = new Fullscreen({ view: view });
+            view.ui.add(fullscreen, "top-right");
+
+            // Add Legend widget
+            var legend = new Legend({ view: view });
+            view.ui.add(legend, "bottom-left");
+
+        });
+    </script>
+    <style id="ar1456186ee5estyle">
+        .ar1456186ee5ehidden {
+            position: absolute !important;
+            opacity: 0 !important;
+            pointer-events: none !important
+        }
+    </style>
+</head>
+
+<body>
+    <div id="viewDiv"
+        class="esri-view esri-view-width-xlarge esri-view-width-greater-than-xsmall esri-view-width-greater-than-small esri-view-width-greater-than-medium esri-view-width-greater-than-large esri-view-orientation-landscape esri-view-height-xsmall esri-view-height-less-than-small esri-view-height-less-than-medium esri-view-height-less-than-large esri-view-height-less-than-xlarge">
+        <div class="esri-view-root">
+            <div class="esri-view-surface esri-view-surface--inset-outline" role="application" tabindex="0"
+                style="touch-action: none;"><canvas style="width: 1920px; height: 150px; display: block;" width="1920"
+                    height="150"></canvas></div>
+            <div class="esri-overlay-surface">
+                <div style="visibility: hidden;"></div>
+            </div>
+            <div class="esri-ui" style="inset: 0px;">
+                <div class="esri-ui-inner-container esri-ui-corner-container" style="inset: 15px 15px 30px;">
+                    <div class="esri-ui-top-left esri-ui-corner">
+                        <div class="esri-component esri-zoom esri-widget">
+                            <div class="esri-widget--button esri-widget esri-interactive" role="button" tabindex="0"
+                                title="Zoom In"><span aria-hidden="true" role="presentation"
+                                    class="esri-icon esri-icon-plus"></span><span
+                                    class="esri-icon-font-fallback-text">Zoom In</span></div>
+                            <div class="esri-widget--button esri-widget esri-interactive" role="button" tabindex="0"
+                                title="Zoom Out"><span aria-hidden="true" role="presentation"
+                                    class="esri-icon esri-icon-minus"></span><span
+                                    class="esri-icon-font-fallback-text">Zoom Out</span></div>
+                        </div>
+                        <div class="esri-component esri-expand esri-widget esri-expand--auto">
+                            <div class="esri-expand__mask"></div>
+                            <div class="esri-expand__container">
+                                <div class="esri-expand__panel">
+                                    <div aria-controls="19e4ad8a092-widget-1_controls_content" aria-expanded="false"
+                                        title="Expand" role="button" tabindex="0" class="esri-widget--button"><span
+                                            aria-hidden="true"
+                                            class="esri-collapse__icon esri-icon-basemap"></span><span
+                                            class="esri-icon-font-fallback-text">Expand</span></div>
+                                </div>
+                                <div id="19e4ad8a092-widget-1_controls_content" role="region"
+                                    class="esri-expand__content">
+                                    <div class="esri-basemap-gallery esri-widget esri-widget--panel-height-only">
+                                        <ul class="esri-basemap-gallery__item-container" role="menu">
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This map features satellite imagery for the world and high-resolution aerial imagery for many areas.">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/86de95d4e0244cba80f0fa2c9403a7b2/info/thumbnail/thumbnail1591224931210.jpeg?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Imagery</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides highways, major roads, minor roads, railways, water features, cities, parks, landmarks, and administrative boundaries overlaid on imagery. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/0d17ba68a8f64c278e7e2e7864e1069d/info/thumbnail/thumbnail1739466348621.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Imagery Hybrid</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a classic Esri street map style. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/22fb75c0fa5a4c88b8ca4c4b8ae5c90b/info/thumbnail/thumbnail1739461862774.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Streets</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a classic Esri topographic map style with shaded relief. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/668f436dc2dc4f2c83ceb0c064380590/info/thumbnail/thumbnail1739488895125.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Topographic</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a custom navigation map style designed for use during the day in mobile devices. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/b39a6353a02d4cef9262d35db10a4143/info/thumbnail/thumbnail1739463109926.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Navigation</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a custom &quot;night time&quot; street map style designed for use at night or in other low-light environments. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/93a76c89f9ea4c169f116c0715e37f6f/info/thumbnail/thumbnail1739462354662.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Streets (Night)</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a multidirectional hillshade with populated places, admin, and water labels with boundary and road lines. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/d9eb1392e6504930b5fbd9689ac32ff4/info/thumbnail/thumbnail1739561455762.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Terrain with Labels</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a detailed vector basemap symbolized with a dark gray, neutral background style with minimal colors, labels, and features designed to draw attention to thematic content. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/c5b0e6e1ded840639b8b4ff3d9927145/info/thumbnail/thumbnail1739630334821.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Light Gray Canvas</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a dark gray, neutral background style with minimal colors, labels, with features designed to draw attention to thematic content. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/77b3505cd7ae4484ac3fc253a50ee9c8/info/thumbnail/thumbnail1739564287025.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Dark Gray Canvas</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a rich cartographic styling with an emphasis on the natural world. It includes rich cartographic styling with vector contours and vector hillshade. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/e128f7554370429c91ef7c0e260c078a/info/thumbnail/thumbnail1739527328697.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Outdoor</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides bathymetry, surface and subsurface feature names, and derived depths. This map is designed to be used as a basemap by marine GIS professionals and a reference map by anyone interested in ocean data. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/33d6280d276d4af89fb66a6ffa7f2072/info/thumbnail/thumbnail1739474053252.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Oceans</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features beautiful political boundaries, labeling, and background that highlights the differences in the physical characteristics of the land. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/752d5eb93f38494082ae19bd718fac98/info/thumbnail/thumbnail1739392341329.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">National Geographic Style
+                                                    Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This global basemap is based on the Overture Maps data, which features OpenStreetMap and other open data sources. This map is symbolized with cartography representative of the OpenStreetMap style, hosted by Esri.">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/c29cfb7875fc4b97b58ba6987c460862/info/thumbnail/thumbnail1547740877120.jpeg?f=json">
+                                                <div class="esri-basemap-gallery__item-title">OpenStreetMap Style</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features the classic Esri topographic map style with vector contour and hillshade. This is a multisource style. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/8d57f09b9df345e79945f0f3da1d4d0f/info/thumbnail/thumbnail1739386472490.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Topographic (Vector)</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides an outline map of the world that can be used for coloring or other fun activities. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/2397372e8bf34ca1a9e346d346197842/info/thumbnail/thumbnail1739631224748.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Outline Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This basemap features recent high-resolution National Agriculture Imagery Program (NAIP) imagery for the United States and is optimized for display quality and performance. The map also includes background and reference layers for added context. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/755c7737c8cf4443be78e79df16dec80/info/thumbnail/thumbnail1739905058748.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">NAIP Imagery Hybrid</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="The USGS Topo base map service from The National Map is a combination of contours, shaded relief, woodland and urban tint, along with vector layers to provide a composite topographic base map.">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/6d9fa6d159ae4a1f80b9e296ed300767/info/thumbnail/thumbnail.jpeg?f=json">
+                                                <div class="esri-basemap-gallery__item-title">USGS National Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This map features detailed USGS topographic maps for the United States at multiple scales. (Retiring)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/3570ad47abee48c59170c7eea3f4c2c1/info/thumbnail/thumbnail1739586513552.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">USA Topo Maps</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a geopolitical style reminiscent of a printed atlas plate or a school classroom wall map.  (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/e1684637c34c45b1b685c53e63d7f2b8/info/thumbnail/thumbnail1739629493929.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Charted Territory Map
+                                                </div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a style that is optimized to display special areas of interest (AOIs) that have been created and edited by Community Maps contributors. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/e45454cc103f467db8fd4c145122ee42/info/thumbnail/thumbnail1739460407089.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Community Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a custom dark mode navigation map style that is designed for use at night in mobile devices or in other low-light conditions. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/cb31316d3fba44799f23312d721bfb5c/info/thumbnail/thumbnail1739391206670.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Navigation (Dark)</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a black and white style with halftone patterns, red highlights, and stylized fonts. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/d79fdaf65e014686b5bde5b24216907b/info/thumbnail/thumbnail1739631061515.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Newspaper Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a monochromatic style for content adjusted to support human geography information. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/a0b3492409bc45c6abecfc5b081c336c/info/thumbnail/thumbnail1739590461952.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Human Geography Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a dark monochromatic style with content adjusted to support Human Geography information. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/908967a20fee4d1db3ff5149ec6efcc5/info/thumbnail/thumbnail1739589775091.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Human Geography Dark Map
+                                                </div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a unique antique styled map, with a modern flair, updating the look of 18th and 19th century antique maps in the modern world of multi-scale mapping. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/077d7ab74898469f94fea84c59f68ef6/info/thumbnail/thumbnail1739397060641.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Modern Antique Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap provides a customized vector basemap symbolized with a unique &quot;Mid-Century&quot; style. It takes its inspiration from the art and advertising of the 1950's. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/02fc19a7fe334f47881db1dd3477fef8/info/thumbnail/thumbnail1739400792058.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Mid-Century Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a dark background with glowing blue symbology reminiscent of science-fiction shows. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/77992696200d4b419ca24c545284f7a1/info/thumbnail/thumbnail1739631112806.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Nova Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features symbolized with the appearance of being hand-drawn by colored pencils. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/fa24d46b47aa4ce29f8d1a457089a2f1/info/thumbnail/thumbnail1739354991897.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Colored Pencil Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features an alternative view of the Imagery map, designed to be used as a neutral imagery basemap, with de-saturated colors, that is useful for overlaying other brightly styled layers. The map also includes a reference layer. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/7a4aa667d61541c583d9a723c8b349da/info/thumbnail/thumbnail1739464712929.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Firefly Imagery Hybrid
+                                                </div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This global basemap is based on the Overture Maps data, which features OpenStreetMap and other open data sources. The map provides a basemap symbolized in a cartographic style like a blueprint technical drawing, hosted by Esri.">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/755dc1e5660042d4874fca2d96ed4bf4/info/thumbnail/thumbnail_blueprint.jpg?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Blueprint</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a neutral style with content adjusted to support environment, landscape, natural resources, hydrologic and physical geography layers. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/aa012d7f13f347618aed0fd24a7df40a/info/thumbnail/thumbnail1739556109188.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Environment Map</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap is designed with enhanced contrast that aims to meet the standards for WCAG and US Government Section 508 compliance. The map detail is built with higher contrast and color-vision-deficient-safe colors. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/83aeff137ea54be986e568fe206376d5/info/thumbnail/thumbnail1739630024159.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Enhanced Contrast Map
+                                                </div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap is designed with dark colors and enhanced contrast that aims to meet the standards for WCAG and US Government Section 508 compliance. The map detail is built with higher contrast and color-vision-deficient-safe colors. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/bb6c3aa9f44e444a8f5de18030f6b4be/info/thumbnail/thumbnail1739629873083.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Enhanced Contrast Dark Map
+                                                </div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a custom version of the Navigation basemap that includes places, or points of interest. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/83204ea4090446c4aae868bba6454597/info/thumbnail/thumbnail1739389264999.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Navigation (Places)</div>
+                                            </li>
+                                            <li class="esri-basemap-gallery__item" role="menuitem" tabindex="0"
+                                                title="This world basemap features a custom version of the Navigation Dark basemap that includes places, or points of interest. (US Edition)">
+                                                <img alt="" class="esri-basemap-gallery__item-thumbnail"
+                                                    src="https://jsapi.maps.arcgis.com/sharing/rest/content/items/8efddf97a1a74a3ea47c90c3fe62df91/info/thumbnail/thumbnail1739391479279.png?f=json">
+                                                <div class="esri-basemap-gallery__item-title">Navigation (Dark - Places)
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="esri-component esri-home esri-widget--button esri-widget" role="button" tabindex="0"
+                            aria-label="Default map view" title="Default map view"><span aria-hidden="true"
+                                class="esri-icon esri-icon-home"></span><span
+                                class="esri-icon-font-fallback-text">Home</span></div>
+                    </div>
+                    <div class="esri-ui-top-right esri-ui-corner"><select class="esri-widget esri-select esri-component"
+                            style="width: 300px; font-family: 'Avenir Next'; font-size: 1em">
+                            <option value="Choose a SQL where clause...">Choose a SQL where clause...</option>
+                            <option value="hike = 'No'">hike = 'No'</option>
+                            <option value="hike = 'Yes'">hike = 'Yes'</option>
+                            <option value="bike = 'No'">bike = 'No'</option>
+                            <option value="bike = 'Yes'">bike = 'Yes'</option>
+                            <option value="horse = 'No'">horse = 'No'</option>
+                            <option value="horse = 'Yes'">horse = 'Yes'</option>
+                        </select>
+                        <div class="esri-component esri-search esri-widget">
+                            <div role="presentation" class="esri-search--multiple-sources esri-search__container">
+                                <div role="button" title="Search in" aria-haspopup="true"
+                                    aria-controls="19e4ad8a095-widget-2-source-menu"
+                                    class="esri-search__sources-button esri-widget--button" tabindex="0"
+                                    data-node-ref="_sourceMenuButtonNode"><span aria-hidden="true" role="presentation"
+                                        class="esri-icon-down-arrow esri-search__sources-button--down"></span><span
+                                        aria-hidden="true" role="presentation"
+                                        class="esri-icon-up-arrow esri-search__sources-button--up"></span><span
+                                        class="esri-search__source-name">All</span></div>
+                                <div id="19e4ad8a095-widget-2-source-menu" class="esri-menu esri-search__sources-menu"
+                                    role="menu">
+                                    <ul data-node-ref="_sourceListNode" class="esri-menu__list">
+                                        <li role="menuitem"
+                                            class="esri-search__source esri-menu__list-item esri-menu__list-item--active"
+                                            tabindex="-1">All</li>
+                                        <li role="menuitem" class="esri-search__source esri-menu__list-item"
+                                            tabindex="-1">Palm Springs</li>
+                                        <li role="menuitem" class="esri-search__source esri-menu__list-item"
+                                            tabindex="-1">ArcGIS World Geocoding Service</li>
+                                        <li role="menuitem" class="esri-search__source esri-menu__list-item"
+                                            tabindex="-1">County and state locator</li>
+                                    </ul>
+                                </div>
+                                <div class="esri-search__input-container">
+                                    <form class="esri-search__form" role="search"><input type="text"
+                                            placeholder="Find address or place" aria-label="Search" autocomplete="off"
+                                            tabindex="0" class="esri-input esri-search__input" aria-autocomplete="list"
+                                            aria-haspopup="true" aria-owns="19e4ad8a095-widget-2-suggest-menu"
+                                            role="textbox" data-node-ref="_inputNode" title="Find address or place">
+                                    </form>
+                                    <div id="19e4ad8a095-widget-2-suggest-menu"
+                                        class="esri-menu esri-search__suggestions-menu" role="menu"
+                                        data-node-ref="_suggestionListNode">
+                                        <ul
+                                            class="esri-menu__list esri-search__suggestions-list esri-search__suggestions-list--current-location">
+                                            <li role="menuitem" class="esri-menu__list-item" tabindex="-1"><span
+                                                    aria-hidden="true" role="presentation"
+                                                    class="esri-icon-locate-circled"></span> Use current location</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div role="button" title="Search" class="esri-search__submit-button esri-widget--button"
+                                    tabindex="0"><span aria-hidden="true" role="presentation"
+                                        class="esri-icon-search"></span><span
+                                        class="esri-icon-font-fallback-text">Search</span></div>
+                                <div class="esri-menu esri-search__warning-menu">
+                                    <div class="esri-search__warning-body">
+                                        <div><span aria-hidden="true" class="esri-icon-notice-triangle"></span><span
+                                                class="esri-search__no-value-text">Please enter a search term.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="esri-component esri-fullscreen esri-widget--button esri-widget" role="button"
+                            tabindex="0" aria-label="Enter fullscreen" title="Enter fullscreen"><span
+                                class="esri-icon esri-icon-zoom-out-fixed" aria-hidden="true"></span><span
+                                class="esri-icon-font-fallback-text">Enter fullscreen</span></div>
+                    </div>
+                    <div class="esri-ui-bottom-left esri-ui-corner">
+                        <div class="esri-component esri-legend esri-widget--panel esri-widget">
+                            <div class="esri-legend__service">
+                                <h3 class="esri-widget__heading esri-legend__service-label">Trials - WVTrailInventory
+                                    20211005 Lines</h3>
+                                <div class="esri-legend__layer">
+                                    <div class="esri-legend__layer-table esri-legend__layer-table--size-ramp">
+                                        <div class="esri-legend__layer-body">
+                                            <div class="esri-legend__layer-row">
+                                                <div class="esri-legend__layer-cell esri-legend__layer-cell--symbols">
+                                                    <div class="esri-legend__symbol">
+                                                        <div style="opacity: 1;"><svg xmlns="http://www.w3.org/2000/svg"
+                                                                width="40" height="2">
+                                                                <defs></defs>
+                                                                <g
+                                                                    transform="matrix(0.9677419066429138,0,0,0.9677419066429138,0.6451612710952759,-0.29032257199287415)">
+                                                                    <path fill="none" fill-rule="evenodd"
+                                                                        stroke="rgba(102, 27, 130, 1)"
+                                                                        stroke-width="1.3333333333333333"
+                                                                        stroke-linecap="round" stroke-linejoin="round"
+                                                                        stroke-dasharray="none" stroke-miterlimit="4"
+                                                                        d="M 0 1.3333333333333333 L 40 1.3333333333333333">
+                                                                    </path>
+                                                                </g>
+                                                            </svg></div>
+                                                    </div>
+                                                </div>
+                                                <div class="esri-legend__layer-cell esri-legend__layer-cell--info">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="esri-ui-bottom-right esri-ui-corner">
+                        <div class="esri-component esri-scale-bar esri-widget">
+                            <div class="esri-scale-bar__bar-container esri-scale-bar__bar-container--line">
+                                <div class="esri-scale-bar__line esri-scale-bar__line--top" style="width: 84px;"></div>
+                                <div
+                                    class="esri-scale-bar__label-container esri-scale-bar__label-container--line esri-scale-bar__label-container--top">
+                                    <div class="esri-scale-bar__label">40 km</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="esri-ui-inner-container esri-ui-manual-container">
+                    <div class="esri-component esri-attribution esri-widget">
+                        <div class="esri-attribution__sources esri-interactive" tabindex="0" role="button">Esri, USGS |
+                            VGIN, Esri, TomTom, Garmin, FAO, NOAA, USGS, EPA, NPS, USFWS</div>
+                        <div class="esri-attribution__powered-by">Powered by <a
+                                class="esri-attribution__link esri-widget__anchor" href="http://www.esri.com/"
+                                target="_blank" rel="noreferrer">Esri</a></div>
+                    </div>
+                    <div class="esri-component esri-popup" role="presentation"></div>
+                    <div class="esri-component esri-spinner"></div>
+                </div>
+            </div>
+        </div>
+        <div class="esri-view-user-storage"></div>
+    </div>
+    <div class="shadowDomRootBetterColorPicker"><template shadowrootmode="open">
+            <div class="content hidden">
+                <style>
+                    .hidden {
+                        display: none;
+                    }
+
+                    .content {
+                        position: fixed;
+                        bottom: 20px;
+                        right: 20px;
+                        z-index: 999999999;
+                    }
+
+                    .close {
+                        position: absolute;
+                        top: 0;
+                        right: 0;
+                        cursor: pointer;
+                        padding: 5px;
+                        z-index: 8;
+                        transition: transform 0.2s;
+                    }
+
+                    .contents:hover .close {
+                        left: -40px;
+                        right: unset;
+                    }
+
+                    .content:hover .close {
+                        transform: translateX(-30px);
+                    }
+
+                    .close svg {
+                        height: 20px;
+                        width: 20px;
+                        cursor: pointer;
+                    }
+
+                    .content img {
+                        position: relative !important;
+                        right: unset !important;
+                        bottom: unset !important;
+                        cursor: pointer;
+                        z-index: 10;
+                    }
+
+                    .confirm {
+                        position: absolute;
+                        bottom: 0;
+                        right: calc(100% + 4px);
+                        padding: 8px;
+                        border-radius: 8px;
+                        border: 1px solid #637688;
+                        background: #191E23;
+                        z-index: 9;
+                    }
+
+                    .confirm .title {
+                        color: #FFF;
+                        font-family: Inter, sans-serif;
+                        font-size: 14px;
+                        font-weight: 700;
+                    }
+
+                    .confirm .info {
+                        min-width: 200px;
+                        margin: 8px 0 16px;
+                        color: #E5E9ED;
+                        font-family: Inter, sans-serif;
+                        font-size: 14px;
+                        font-weight: 400;
+                        line-height: 150%;
+                    }
+
+                    .btns {
+                        display: flex;
+                        gap: 16px;
+                        align-items: center;
+                        justify-content: space-between;
+                        flex-wrap: nowrap;
+                    }
+
+                    .btns button {
+                        padding: 4px 8px;
+                        color: #FFF;
+                        font-family: Inter, sans-serif;
+                        font-size: 14px;
+                        font-weight: 700;
+                        border: none;
+                        outline: none;
+                        cursor: pointer;
+                        background-color: transparent;
+                        white-space: nowrap;
+                    }
+                </style>
+                <div class="confirm hidden" id="confirm">
+                    <p class="title">Are you sure?</p>
+                    <p class="info">You can always add the widget back from the extension menu</p>
+                    <div class="btns">
+                        <button id="cancel">Cancel</button>
+                        <button id="hide">Hide widget</button>
+                    </div>
+                </div>
+                <div class="close" id="close">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0.5" y="0.5" width="19" height="19" rx="9.5" fill="#191E23"></rect>
+                        <rect x="0.5" y="0.5" width="19" height="19" rx="9.5" stroke="#637688"></rect>
+                        <path
+                            d="M6.26668 14.6666L5.33334 13.7333L9.06668 9.99998L5.33334 6.26665L6.26668 5.33331L10 9.06665L13.7333 5.33331L14.6667 6.26665L10.9333 9.99998L14.6667 13.7333L13.7333 14.6666L10 10.9333L6.26668 14.6666Z"
+                            fill="#E5E9ED"></path>
+                    </svg>
+                </div>
+                <img src="chrome-extension://gpibachbddnihfkbjcfggbejjgjdijeb/images/image-button.png"
+                    style="height: 30px; width: 30px; z-index: 9999991; position: fixed; bottom: 10px; right: 10px; cursor: pointer;">
+            </div>
+            <div class="alertWindow"
+                style="line-height: 40px; left: 45%; text-align: center; height: 40px; width: 200px; background-color: rgba(47, 46, 46, 0.54); transition: 0.4s; position: fixed; top: -40px; z-index: 999999; border-radius: 5px;">
+                Copied!</div>
+        </template></div>
+</body>
+
+</html>
